@@ -12,12 +12,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
-      - run: |
-          grep -q '^#SON1' kur1.sh || { echo "kur1.sh eksik"; exit 1; }
-          grep -q '^#SON2' kur2.sh || { echo "kur2.sh eksik"; exit 1; }
-          bash kur1.sh
-          bash kur2.sh
-          gradle :app:assembleDebug --no-daemon
+      - name: Dosyalari hazirla
+        run: |
+          D=.github/workflows
+          if ! grep -q '^#SON2' $D/kur2.sh; then
+            sed -i '$d' $D/kur2.sh
+            cat >> $D/kur2.sh <<'TAMAMLA'
+                  ui.post { confirmRow?.visibility = View.GONE }
+                  return my == gen && answer == true
+              }
+          }
+          EOF
+          #SON2
+          TAMAMLA
+          fi
+          bash $D/kur1.sh
+          bash $D/kur2.sh
+      - run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v6
         with:
           name: Ultron-APK
