@@ -1,0 +1,25 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+      - run: |
+          grep -q '^#SON1' kur1.sh || { echo "kur1.sh eksik"; exit 1; }
+          grep -q '^#SON2' kur2.sh || { echo "kur2.sh eksik"; exit 1; }
+          bash kur1.sh
+          bash kur2.sh
+          gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Ultron-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
